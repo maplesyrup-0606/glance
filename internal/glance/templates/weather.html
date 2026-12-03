@@ -1,9 +1,29 @@
 {{ template "widget-base.html" . }}
 
 {{ define "widget-content" }}
-<div class="widget-small-content-bounds">
+<div class="widget-small-content-bounds{{ if eq .Style "hero" }} weather-style-hero{{ end }}">
+    {{- if eq .Style "hero" }}
+    <div class="weather-hero weather-hero-{{ .Weather.Condition }}{{ if not .Weather.IsDay }} weather-hero-night{{ end }}">
+        <div class="weather-hero-main">
+            <div class="weather-icon weather-icon-{{ .Weather.Condition }}{{ if not .Weather.IsDay }} weather-icon-night{{ end }}" aria-hidden="true">
+                <div class="weather-icon-sun"></div>
+                <div class="weather-icon-cloud"></div>
+                <div class="weather-icon-precipitation"></div>
+                <div class="weather-icon-bolt"></div>
+            </div>
+            <div class="weather-hero-temperature color-highlight">{{ .Weather.Temperature }}<span class="color-subdue">°{{ if eq .Units "metric" }}C{{ else }}F{{ end }}</span></div>
+        </div>
+        <div class="size-h3 color-highlight text-center">{{ .Weather.WeatherCodeAsString }}</div>
+        <ul class="list-horizontal-text justify-center size-h5 margin-top-3">
+            <li>Feels {{ .Weather.ApparentTemperature }}°</li>
+            <li>H {{ .Weather.High }}°</li>
+            <li>L {{ .Weather.Low }}°</li>
+        </ul>
+    </div>
+    {{- else }}
     <div class="size-h2 color-highlight text-center">{{ .Weather.WeatherCodeAsString }}</div>
     <div class="size-h4 text-center">Feels like {{ .Weather.ApparentTemperature }}°{{ if eq .Units "metric" }}C{{ else }}F{{ end }}</div>
+    {{- end }}
 
     <div class="weather-columns flex margin-top-15 justify-center">
         {{ range $i, $column := .Weather.Columns }}

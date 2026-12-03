@@ -1,0 +1,180 @@
+.agenda-event {
+    --agenda-color: var(--color-primary);
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.4rem 0 0.4rem 0.9rem;
+    border-left: 3px solid var(--agenda-color);
+    border-radius: 2px;
+}
+
+.agenda-event-time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.agenda-event-ongoing {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--agenda-color) 18%, transparent), transparent 80%);
+}
+
+.agenda-event-ongoing .agenda-event-time::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--agenda-color);
+    animation: agenda-pulse 2s ease-in-out infinite;
+}
+
+@keyframes agenda-pulse {
+    50% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .agenda-event-ongoing .agenda-event-time::before { animation: none; }
+}
+
+/* Cards style: one card per day, today's card highlighted */
+.agenda-cards {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(14rem, 1fr);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Room for today's glow, which would otherwise be clipped by the scroll container */
+    padding: 0.6rem 0.4rem 1.4rem;
+    margin: -0.6rem -0.4rem -1.4rem;
+}
+
+.agenda-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
+    padding: 1.2rem;
+    scroll-snap-align: start;
+    border-radius: calc(var(--border-radius) * 2);
+    background: var(--color-widget-background-highlight);
+    border: 1px solid var(--color-widget-content-border);
+}
+
+.agenda-card-weekend {
+    background: transparent;
+}
+
+.agenda-card-today {
+    border-color: var(--color-primary);
+    background: linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--color-primary) 22%, transparent),
+        var(--color-widget-background-highlight) 65%
+    );
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent),
+        0 0.8rem 2.4rem -0.8rem color-mix(in srgb, var(--color-primary) 60%, transparent);
+}
+
+.agenda-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.agenda-card-date {
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--color-text-highlight);
+    font-variant-numeric: tabular-nums;
+}
+
+.agenda-card-today .agenda-card-date {
+    color: var(--color-primary);
+}
+
+.agenda-card-badge {
+    padding: 0.2rem 0.7rem;
+    border-radius: 99px;
+    font-size: var(--font-size-h6);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--color-primary);
+    color: var(--color-widget-background);
+}
+
+.agenda-card-event {
+    --agenda-color: var(--color-primary);
+    padding: 0.3rem 0 0.3rem 0.8rem;
+    border-left: 2px solid var(--agenda-color);
+    border-radius: 2px;
+}
+
+.agenda-card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+
+.agenda-card-countdown {
+    margin-left: 0.5rem;
+    padding: 0 0.5rem;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+    color: var(--color-text-highlight);
+}
+
+.agenda-card-free {
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 5rem;
+    border: 1px dashed var(--color-widget-content-border);
+    border-radius: var(--border-radius);
+}
+
+/* Hover popover with event details and the meeting link */
+.agenda-popover {
+    max-width: 32rem;
+}
+
+.agenda-popover-description {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.agenda-join-button {
+    display: inline-block;
+    padding: 0.4rem 1.1rem;
+    border-radius: 99px;
+    background: var(--color-primary);
+    color: var(--color-widget-background);
+    font-weight: 600;
+}
+
+.agenda-join-button:hover {
+    filter: brightness(1.1);
+}
+
+.agenda-join-pill {
+    margin-left: 0.5rem;
+    padding: 0 0.6rem;
+    border-radius: 99px;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 60%, transparent);
+    color: var(--color-primary);
+    font-size: var(--font-size-h6);
+}
+
+.agenda-join-pill:hover {
+    background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}

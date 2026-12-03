@@ -1,0 +1,13 @@
+{
+  "name": "glance-react-bits",
+  "private": true,
+  "description": "Builds React Bits components (https://reactbits.dev) into standalone scripts for Glance's static assets",
+  "scripts": {
+    "build": "esbuild src/soft-aurora.jsx --bundle --format=esm --minify --target=es2020 --jsx=automatic --jsx-import-source=preact --alias:react=preact/compat --alias:react-dom=preact/compat --loader:.css=empty --legal-comments=inline --banner:js=\"/* SoftAurora from React Bits by David Haz (https://reactbits.dev), MIT + Commons Clause, see web/react-bits/LICENSE-react-bits.md */\" --outfile=../../internal/glance/static/js/vendor/soft-aurora.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "ogl": "1.0.11",
+    "preact": "10.27.2"
+  }
+}

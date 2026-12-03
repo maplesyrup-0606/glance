@@ -65,6 +65,12 @@ type config struct {
 		AppBackgroundColor string        `yaml:"app-background-color"`
 	} `yaml:"branding"`
 
+	Effects struct {
+		Background string `yaml:"background"`
+		Tiles      bool   `yaml:"tiles"`
+		Text       bool   `yaml:"text"`
+	} `yaml:"effects"`
+
 	Pages []page `yaml:"pages"`
 }
 
@@ -451,6 +457,12 @@ func configFilesWatcher(
 func isConfigStateValid(config *config) error {
 	if len(config.Pages) == 0 {
 		return fmt.Errorf("no pages configured")
+	}
+
+	switch config.Effects.Background {
+	case "", "none", "particles", "soft-aurora":
+	default:
+		return fmt.Errorf("invalid effects.background value %q, must be one of: none, particles, soft-aurora", config.Effects.Background)
 	}
 
 	if len(config.Auth.Users) > 0 && config.Auth.SecretKey == "" {

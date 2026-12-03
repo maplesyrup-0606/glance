@@ -1,0 +1,21 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<ul class="list list-gap-10 collapsible-container" data-collapse-after="{{ .CollapseAfter }}">
+    {{ range .Repos }}
+    <li>
+        <a class="size-h4 block text-truncate color-primary-if-not-visited" href="https://github.com/{{ .Name }}" target="_blank" rel="noreferrer">{{ .Name }}</a>
+        {{ if .Description }}
+        <div class="text-truncate size-h6 color-subdue" title="{{ .Description }}">{{ .Description }}</div>
+        {{ end }}
+        <ul class="list-horizontal-text">
+            <li {{ dynamicRelativeTimeAttrs .PushedAt }}></li>
+            {{ if .Language }}<li>{{ .Language }}</li>{{ end }}
+            <li>{{ .Stars | formatNumber }} ★</li>
+            <li><a href="https://github.com/{{ .Name }}/issues" target="_blank" rel="noreferrer">{{ .OpenIssues | formatNumber }} open</a></li>
+            {{ if .IsArchived }}<li>archived</li>{{ end }}
+        </ul>
+    </li>
+    {{ end }}
+</ul>
+{{ end }}

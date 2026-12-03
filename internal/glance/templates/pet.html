@@ -1,0 +1,12 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="pet" data-pet data-pet-name="{{ .Name }}">
+    <div class="pet-stage" title="Click me!">
+        <div class="pet-sprite"></div>
+        <div class="pet-bubble"></div>
+    </div>
+    <div class="pet-status size-h6 color-subdue text-center margin-top-5" data-pet-status></div>
+    <div class="pet-credit text-center"><a href="https://sprites.pmdcollab.org/#/0025" target="_blank" rel="noreferrer">sprites: PMD SpriteCollab</a></div>
+</div>
+{{ end }}

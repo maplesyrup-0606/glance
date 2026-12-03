@@ -2,6 +2,9 @@ import { setupPopovers } from './popover.js';
 import { setupMasonries } from './masonry.js';
 import { throttledDebounce, isElementVisible, openURLInNewTab } from './utils.js';
 import { elem, find, findAll } from './templating.js';
+import { setupEffects } from './effects.js';
+import { setupHourglass } from './hourglass.js';
+import { setupPet } from './pet.js';
 
 async function fetchPageContent(pageData) {
     // TODO: handle non 200 status codes/time outs
@@ -193,13 +196,19 @@ function setupSearchBoxes() {
             document.removeEventListener("input", handleInput);
         });
 
-        document.addEventListener("keydown", (event) => {
-            if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-            if (event.code != "KeyS") return;
+        // Capture phase so the key is claimed before anything else sees it; otherwise
+        // Firefox opens its Quick Find bar on "/"
+        window.addEventListener("keydown", (event) => {
+            const active = document.activeElement;
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable) return;
+            if (event.ctrlKey || event.altKey || event.metaKey) return;
+            // "/" like Google and GitHub, "S" kept for Glance's original shortcut
+            if (event.key != "/" && event.code != "KeyS") return;
 
-            inputElement.focus();
             event.preventDefault();
-        });
+            event.stopPropagation();
+            inputElement.focus();
+        }, { capture: true });
 
         kbdElement.addEventListener("mousedown", () => {
             requestAnimationFrame(() => inputElement.focus());
@@ -601,6 +610,9 @@ function setupClocks() {
             localYearElement.textContent = now.getFullYear();
         });
 
+        const hourglass = clock.querySelector('[data-hourglass]');
+        if (hourglass) setupHourglass(hourglass);
+
         for (var z = 0; z < timeZoneContainers.length; z++) {
             const timeZoneContainer = timeZoneContainers[z];
             const diffElement = timeZoneContainer.querySelector('[data-time-diff]');
@@ -744,6 +756,47 @@ function initThemePicker() {
     })
 }
 
+function copyTextToClipboard(text) {
+    // navigator.clipboard only exists in secure contexts (https or localhost)
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+        return document.execCommand("copy") ? Promise.resolve() : Promise.reject();
+    } finally {
+        textarea.remove();
+    }
+}
+
+function setupCopyButtons() {
+    document.querySelectorAll("[data-copy-text]").forEach((button) => {
+        const status = button.querySelector(".copy-link-status");
+        let resetTimeout;
+
+        button.addEventListener("click", () => {
+            copyTextToClipboard(button.dataset.copyText).then(
+                () => { button.classList.add("copied"); if (status) status.textContent = "copied!"; },
+                () => { if (status) status.textContent = "failed"; },
+            ).finally(() => {
+                clearTimeout(resetTimeout);
+                resetTimeout = setTimeout(() => {
+                    button.classList.remove("copied");
+                    if (status) status.textContent = "copy";
+                }, 1500);
+            });
+        });
+    });
+}
+
 async function setupPage() {
     initThemePicker();
 
@@ -760,12 +813,15 @@ async function setupPage() {
         await setupTodos();
         setupCarousels();
         setupSearchBoxes();
+        setupCopyButtons();
         setupCollapsibleLists();
         setupCollapsibleGrids();
         setupGroups();
         setupMasonries();
         setupDynamicRelativeTime();
         setupLazyImages();
+        setupEffects(pageData.effects);
+        document.querySelectorAll('[data-pet]').forEach(setupPet);
     } finally {
         pageElement.classList.add("content-ready");
         pageElement.setAttribute("aria-busy", "false");

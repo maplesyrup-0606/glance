@@ -36,31 +36,6 @@ var diagnosticSteps = []diagnosticStep{
 		},
 	},
 	{
-		name: "resolve reddit.com",
-		fn: func() (string, error) {
-			return testDNSResolution("reddit.com")
-		},
-	},
-	{
-		name: "resolve twitch.tv",
-		fn: func() (string, error) {
-			return testDNSResolution("twitch.tv")
-		},
-	},
-	{
-		name: "fetch data from YouTube RSS feed",
-		fn: func() (string, error) {
-			return testHttpRequest("GET", "https://www.youtube.com/feeds/videos.xml?channel_id=UCZU9T1ceaOgwfLRq7OKFU4Q", 200)
-		},
-	},
-	{
-		name: "fetch data from Twitch.tv GQL",
-		fn: func() (string, error) {
-			// this should always return 0 bytes, we're mainly looking for a 200 status code
-			return testHttpRequest("OPTIONS", "https://gql.twitch.tv/gql", 200)
-		},
-	},
-	{
 		name: "fetch data from GitHub API",
 		fn: func() (string, error) {
 			return testHttpRequest("GET", "https://api.github.com", 200)
@@ -70,28 +45,6 @@ var diagnosticSteps = []diagnosticStep{
 		name: "fetch data from Open-Meteo API",
 		fn: func() (string, error) {
 			return testHttpRequest("GET", "https://geocoding-api.open-meteo.com/v1/search?name=London", 200)
-		},
-	},
-	{
-		name: "fetch data from Reddit API",
-		fn: func() (string, error) {
-			return testHttpRequestWithHeaders("GET", "https://www.reddit.com/search.json", map[string]string{
-				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:137.0) Gecko/20100101 Firefox/137.0",
-			}, 200)
-		},
-	},
-	{
-		name: "fetch data from Yahoo finance API",
-		fn: func() (string, error) {
-			return testHttpRequestWithHeaders("GET", "https://query1.finance.yahoo.com/v8/finance/chart/NVDA", map[string]string{
-				"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:137.0) Gecko/20100101 Firefox/137.0",
-			}, 200)
-		},
-	},
-	{
-		name: "fetch data from Hacker News Firebase API",
-		fn: func() (string, error) {
-			return testHttpRequest("GET", "https://hacker-news.firebaseio.com/v0/topstories.json", 200)
 		},
 	},
 	{

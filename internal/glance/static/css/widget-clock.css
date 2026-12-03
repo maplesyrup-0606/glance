@@ -5,3 +5,26 @@
 .clock-time span {
     color: var(--color-text-highlight);
 }
+
+.clock-hourglass {
+    display: flex;
+    justify-content: center;
+}
+
+.clock-hourglass canvas {
+    image-rendering: pixelated;
+}
+
+.clock-hourglass-flip canvas {
+    animation: clock-hourglass-flip 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes clock-hourglass-flip {
+    from { transform: rotate(-180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clock-hourglass-flip canvas {
+        animation: none;
+    }
+}

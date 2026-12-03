@@ -1,0 +1,21 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<ul class="list list-gap-10">
+    {{- range .Links }}
+    <li class="copy-link">
+        <button type="button" class="copy-link-button" data-copy-text="{{ .URL }}" title="Copy {{ .URL }}">
+            {{- if ne "" .Icon.URL }}
+            <img class="copy-link-icon{{ if .Icon.AutoInvert }} flat-icon{{ end }}" src="{{ .Icon.URL }}" alt="" loading="lazy">
+            {{- end }}
+            <span class="grow min-width-0">
+                <span class="block color-highlight text-truncate">{{ .Title }}</span>
+                <span class="block size-h6 text-truncate">{{ .DisplayURL }}</span>
+            </span>
+            <span class="copy-link-status size-h6 shrink-0" aria-live="polite">copy</span>
+        </button>
+        <a class="copy-link-open shrink-0" href="{{ .URL | safeURL }}" target="_blank" rel="noreferrer" title="Open {{ .Title }}" aria-label="Open {{ .Title }}">↗</a>
+    </li>
+    {{- end }}
+</ul>
+{{ end }}

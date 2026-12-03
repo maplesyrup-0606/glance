@@ -25,6 +25,12 @@ func newWidget(widgetType string) (widget, error) {
 	var w widget
 
 	switch widgetType {
+	case "agenda":
+		w = &agendaWidget{}
+	case "pet":
+		w = &petWidget{}
+	case "tailscale":
+		w = &tailscaleWidget{}
 	case "calendar":
 		w = &calendarWidget{}
 	case "calendar-legacy":
@@ -39,30 +45,18 @@ func newWidget(widgetType string) (widget, error) {
 		w = &iframeWidget{}
 	case "html":
 		w = &htmlWidget{}
-	case "hacker-news":
-		w = &hackerNewsWidget{}
 	case "releases":
 		w = &releasesWidget{}
-	case "videos":
-		w = &videosWidget{}
-	case "markets", "stocks":
-		w = &marketsWidget{}
-	case "reddit":
-		w = &redditWidget{}
-	case "rss":
-		w = &rssWidget{}
+	case "copy-links":
+		w = &copyLinksWidget{}
 	case "monitor":
 		w = &monitorWidget{}
-	case "twitch-top-games":
-		w = &twitchGamesWidget{}
-	case "twitch-channels":
-		w = &twitchChannelsWidget{}
-	case "lobsters":
-		w = &lobstersWidget{}
 	case "change-detection":
 		w = &changeDetectionWidget{}
 	case "repository":
 		w = &repositoryWidget{}
+	case "repositories":
+		w = &repositoriesWidget{}
 	case "search":
 		w = &searchWidget{}
 	case "extension":

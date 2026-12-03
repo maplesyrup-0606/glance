@@ -3,13 +3,16 @@ package glance
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -21,6 +24,7 @@ type dockerContainersWidget struct {
 	RunningOnly          bool                         `yaml:"running-only"`
 	Category             string                       `yaml:"category"`
 	SockPath             string                       `yaml:"sock-path"`
+	SockPaths            []string                     `yaml:"sock-paths"`
 	FormatContainerNames bool                         `yaml:"format-container-names"`
 	Containers           dockerContainerList          `yaml:"-"`
 	LabelOverrides       map[string]map[string]string `yaml:"containers"`
@@ -29,8 +33,16 @@ type dockerContainersWidget struct {
 func (widget *dockerContainersWidget) initialize() error {
 	widget.withTitle("Docker Containers").withCacheDuration(1 * time.Minute)
 
-	if widget.SockPath == "" {
-		widget.SockPath = "/var/run/docker.sock"
+	if widget.SockPath != "" && len(widget.SockPaths) > 0 {
+		return errors.New("use either sock-path or sock-paths, not both")
+	}
+
+	// sock-paths merges the containers of several Docker hosts into one list
+	if len(widget.SockPaths) == 0 {
+		if widget.SockPath == "" {
+			widget.SockPath = "/var/run/docker.sock"
+		}
+		widget.SockPaths = []string{widget.SockPath}
 	}
 
 	return nil
@@ -38,7 +50,7 @@ func (widget *dockerContainersWidget) initialize() error {
 
 func (widget *dockerContainersWidget) update(ctx context.Context) {
 	containers, err := fetchDockerContainers(
-		widget.SockPath,
+		widget.SockPaths,
 		widget.HideByDefault,
 		widget.Category,
 		widget.RunningOnly,
@@ -155,16 +167,16 @@ func dockerContainerStateToStateIcon(container *dockerContainerJsonResponse) str
 }
 
 func fetchDockerContainers(
-	socketPath string,
+	sources []string,
 	hideByDefault bool,
 	category string,
 	runningOnly bool,
 	formatNames bool,
 	labelOverrides map[string]map[string]string,
 ) (dockerContainerList, error) {
-	containers, err := fetchDockerContainersFromSource(socketPath, category, runningOnly, labelOverrides)
-	if err != nil {
-		return nil, fmt.Errorf("fetching containers: %w", err)
+	containers, err := fetchDockerContainersFromSources(sources, category, runningOnly, labelOverrides)
+	if err != nil && !errors.Is(err, errPartialContent) {
+		return nil, err
 	}
 
 	containers, children := groupDockerContainerChildren(containers, hideByDefault)
@@ -214,7 +226,49 @@ func fetchDockerContainers(
 		dockerContainers = append(dockerContainers, dc)
 	}
 
-	return dockerContainers, nil
+	return dockerContainers, err
+}
+
+// Fetches every source at once. If only some fail, it returns what it got along with errPartialContent,
+// so one machine being down doesn't blank out the containers of the others.
+func fetchDockerContainersFromSources(
+	sources []string,
+	category string,
+	runningOnly bool,
+	labelOverrides map[string]map[string]string,
+) ([]dockerContainerJsonResponse, error) {
+	results := make([][]dockerContainerJsonResponse, len(sources))
+	errs := make([]error, len(sources))
+
+	var wg sync.WaitGroup
+	for i, source := range sources {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results[i], errs[i] = fetchDockerContainersFromSource(source, category, runningOnly, labelOverrides)
+		}()
+	}
+	wg.Wait()
+
+	var containers []dockerContainerJsonResponse
+	failed := 0
+	for i := range sources {
+		if errs[i] != nil {
+			failed++
+			slog.Warn("Fetching docker containers", "source", sources[i], "error", errs[i])
+			continue
+		}
+		containers = append(containers, results[i]...)
+	}
+
+	if failed == len(sources) {
+		return nil, fmt.Errorf("fetching containers: %w", errs[0])
+	}
+	if failed > 0 {
+		return containers, errPartialContent
+	}
+
+	return containers, nil
 }
 
 func deriveDockerContainerName(container *dockerContainerJsonResponse, formatNames bool) string {

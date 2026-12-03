@@ -1,6 +1,7 @@
 package glance
 
 import (
+	"fmt"
 	"html/template"
 )
 
@@ -9,6 +10,8 @@ var bookmarksWidgetTemplate = mustParseTemplate("bookmarks.html", "widget-base.h
 type bookmarksWidget struct {
 	widgetBase `yaml:",inline"`
 	cachedHTML template.HTML `yaml:"-"`
+	Style      string        `yaml:"style"`
+	Columns    int           `yaml:"columns"`
 	Groups     []struct {
 		Title     string         `yaml:"title"`
 		Color     *hslColorField `yaml:"color"`
@@ -36,6 +39,16 @@ type bookmarksWidget struct {
 
 func (widget *bookmarksWidget) initialize() error {
 	widget.withTitle("Bookmarks").withError(nil)
+
+	switch widget.Style {
+	case "", "list", "tiles":
+	default:
+		return fmt.Errorf("invalid style value %q, must be one of: list, tiles", widget.Style)
+	}
+
+	if widget.Columns < 0 {
+		return fmt.Errorf("columns must be a positive number")
+	}
 
 	for g := range widget.Groups {
 		group := &widget.Groups[g]

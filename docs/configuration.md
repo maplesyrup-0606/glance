@@ -1213,7 +1213,7 @@ Preview:
 #### Keyboard shortcuts
 | Keys | Action | Condition |
 | ---- | ------ | --------- |
-| <kbd>S</kbd> | Focus the search bar | Not already focused on another input field |
+| <kbd>/</kbd> or <kbd>S</kbd> | Focus the search bar | Not already focused on another input field |
 | <kbd>Enter</kbd> | Perform search in the same tab | Search input is focused and not empty |
 | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Perform search in a new tab | Search input is focused and not empty |
 | <kbd>Escape</kbd> | Leave focus | Search input is focused |
@@ -2249,6 +2249,7 @@ If any of the child containers are down, their status will propagate up to the p
 | hide-by-default | boolean | no | false |
 | format-container-names | boolean | no | false |
 | sock-path | string | no | /var/run/docker.sock |
+| sock-paths | array of strings | no | |
 | category | string | no | |
 | running-only | boolean | no | false |
 
@@ -2262,6 +2263,15 @@ When set to `true`, automatically converts container names such as `container_na
 The path to the Docker socket. This can also be a [remote socket](https://docs.docker.com/engine/daemon/remote-access/) or proxied socket using something like [docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy).
 
 If the socket path starts with `tcp://` or `http://`, it will be treated as a remote socket. Anything else will be treated as a path to a Unix socket.
+
+##### `sock-paths`
+A list of sockets, in the same formats as `sock-path`, whose containers are merged into a single list. Use it instead of `sock-path` to see the containers of several machines in one widget. If some of the sockets can't be reached, the containers from the rest are still shown and the widget is marked as having partial content.
+
+```yaml
+sock-paths:
+  - /var/run/docker.sock
+  - tcp://other-machine:2375
+```
 
 ##### `category`
 Filter to only the containers which have this category specified via the `glance.category` label. Useful if you want to have multiple containers widgets, each showing a different set of containers.

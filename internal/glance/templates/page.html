@@ -3,6 +3,13 @@
 {{ define "document-title" }}{{ .Page.Title }}{{ end }}
 
 {{ define "document-head-after" }}
+<script>
+pageData.effects = {
+    background: {{ .App.Config.Effects.Background }},
+    tiles: {{ .App.Config.Effects.Tiles }},
+    text: {{ .App.Config.Effects.Text }},
+};
+</script>
 <script type="module" src='{{ .App.StaticAssetPath "js/page.js" }}'></script>
 {{ end }}
 

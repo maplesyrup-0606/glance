@@ -13,6 +13,7 @@ type clockWidget struct {
 	widgetBase `yaml:",inline"`
 	cachedHTML template.HTML `yaml:"-"`
 	HourFormat string        `yaml:"hour-format"`
+	Hourglass  bool          `yaml:"hourglass"`
 	Timezones  []struct {
 		Timezone string `yaml:"timezone"`
 		Label    string `yaml:"label"`

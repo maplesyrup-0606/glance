@@ -1,0 +1,46 @@
+.pet-stage {
+    position: relative;
+    height: 11rem;
+    cursor: pointer;
+    /* Hops go above the box; only clip sideways */
+    overflow-x: clip;
+    overflow-y: visible;
+    border-bottom: 1px dashed var(--color-widget-content-border);
+}
+
+.pet-sprite {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.pet-bubble {
+    position: absolute;
+    top: -0.4rem;
+    left: 0;
+    padding: 0.3rem 0.8rem;
+    border-radius: 99px;
+    background: var(--color-popover-background);
+    border: 1px solid var(--color-popover-border);
+    color: var(--color-text-highlight);
+    font-size: var(--font-size-h6);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    translate: 0 0.4rem;
+    transition: opacity 0.2s, translate 0.2s;
+}
+
+.pet-bubble-visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.pet-credit {
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    opacity: 0.5;
+}

@@ -223,13 +223,4 @@
         color: var(--color-text-highlight);
         animation: pageColumnsEntrance .3s cubic-bezier(0.25, 1, 0.5, 1) backwards;
     }
-
-    .rss-detailed-thumbnail > * {
-        height: 6rem;
-    }
-
-    .rss-detailed-description {
-        line-clamp: 3;
-        -webkit-line-clamp: 3;
-    }
 }

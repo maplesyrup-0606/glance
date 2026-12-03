@@ -1,6 +1,26 @@
 {{ template "widget-base.html" . }}
 
 {{ define "widget-content" }}
+{{- if eq .Style "tiles" }}
+<ul class="list-horizontal-text bookmarks-tiles-legend margin-bottom-10">
+    {{- range .Groups }}{{ if ne .Title "" }}
+    <li class="bookmarks-group"{{ if .Color }} style="--bookmarks-group-color: {{ .Color.String | safeCSS }}"{{ end }}><span class="bookmarks-group-title">{{ .Title }}</span></li>
+    {{- end }}{{ end }}
+</ul>
+<div class="bookmarks-tiles"{{ if .Columns }} style="--bookmarks-tiles-columns: {{ .Columns }}"{{ end }}>
+    {{- range .Groups }}
+    {{- $color := .Color }}
+    {{- range .Links }}
+    <a href="{{ .URL | safeURL }}" class="bookmarks-group bookmarks-tile"{{ if $color }} style="--bookmarks-group-color: {{ $color.String | safeCSS }}"{{ end }}{{ if .Description }} title="{{ .Description }}"{{ end }} {{ if .Target }}target="{{ .Target }}"{{ end }} rel="noreferrer">
+        {{- if ne "" .Icon.URL }}
+        <img class="bookmarks-tile-icon{{ if .Icon.AutoInvert }} flat-icon{{ end }}" src="{{ .Icon.URL }}" alt="" loading="lazy">
+        {{- end }}
+        <span class="bookmarks-tile-title text-truncate">{{ .Title }}</span>
+    </a>
+    {{- end }}
+    {{- end }}
+</div>
+{{- else }}
 <div class="dynamic-columns list-gap-24 list-with-separator">
     {{- range .Groups }}
     <div class="bookmarks-group"{{ if .Color }} style="--bookmarks-group-color: {{ .Color.String | safeCSS }}"{{ end }}>
@@ -27,4 +47,5 @@
     </div>
     {{- end }}
 </div>
+{{- end }}
 {{ end }}

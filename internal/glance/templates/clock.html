@@ -12,6 +12,11 @@
             <div data-weekday></div>
         </div>
     </div>
+    {{- if .Hourglass }}
+    <div class="clock-hourglass margin-top-10" data-hourglass>
+        <canvas aria-hidden="true"></canvas>
+    </div>
+    {{- end }}
     {{ if gt (len .Timezones) 0 }}
     <hr class="margin-block-10">
     <ul class="list list-gap-4">

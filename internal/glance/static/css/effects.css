@@ -1,0 +1,90 @@
+/* Opt-in visual effects, enabled through the `effects` config section */
+
+.effects-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Styles shipped with React Bits' SoftAurora (its CSS import is dropped by the bundler) */
+.soft-aurora-container {
+    width: 100%;
+    height: 100%;
+}
+
+/* Let the background show through a little */
+.effects-has-background .widget-content:not(.widget-content-frameless),
+.effects-has-background .widget-content-frame {
+    background-color: color-mix(in srgb, var(--color-widget-background) 88%, transparent);
+}
+
+/* Bookmark tiles: spotlight + glare + tilt/magnet (transform is set from JS) */
+.effects-tiles .bookmarks-tile {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: border-color .2s, transform .3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.effects-tiles .bookmarks-tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+        circle at var(--effects-x, 50%) var(--effects-y, 50%),
+        color-mix(in srgb, var(--bookmarks-group-color) 35%, transparent),
+        transparent 65%
+    );
+    opacity: 0;
+    transition: opacity .3s;
+}
+
+.effects-tiles .bookmarks-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(-45deg, transparent 40%, rgba(255, 255, 255, 0.16) 50%, transparent 60%);
+    background-size: 250% 250%;
+    background-position: 100% 100%;
+}
+
+.effects-tiles .bookmarks-tile:hover::before {
+    opacity: 1;
+}
+
+.effects-tiles .bookmarks-tile:hover::after {
+    background-position: 0 0;
+    transition: background-position .7s ease;
+}
+
+/* ShinyText on widget titles */
+.effects-text .widget-header h2 {
+    background: linear-gradient(
+        110deg,
+        var(--color-text-subdue) 40%,
+        var(--color-text-highlight) 50%,
+        var(--color-text-subdue) 60%
+    );
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: effects-shine 6s linear infinite;
+}
+
+@keyframes effects-shine {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .effects-text .widget-header h2 {
+        animation: none;
+        background-position: 50% 0;
+    }
+}

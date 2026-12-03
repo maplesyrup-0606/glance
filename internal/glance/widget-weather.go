@@ -24,6 +24,7 @@ type weatherWidget struct {
 	HideLocation bool                        `yaml:"hide-location"`
 	HourFormat   string                      `yaml:"hour-format"`
 	Units        string                      `yaml:"units"`
+	Style        string                      `yaml:"style"`
 	Place        *openMeteoPlaceResponseJson `yaml:"-"`
 	Weather      *weather                    `yaml:"-"`
 	TimeLabels   [12]string                  `yaml:"-"`
@@ -51,6 +52,10 @@ func (widget *weatherWidget) initialize() error {
 		widget.Units = "metric"
 	} else if widget.Units != "metric" && widget.Units != "imperial" {
 		return errors.New("units must be either metric or imperial")
+	}
+
+	if widget.Style != "" && widget.Style != "default" && widget.Style != "hero" {
+		return errors.New("style must be either default or hero")
 	}
 
 	return nil
@@ -83,6 +88,9 @@ func (widget *weatherWidget) Render() template.HTML {
 type weather struct {
 	Temperature         int
 	ApparentTemperature int
+	High                int
+	Low                 int
+	IsDay               bool
 	WeatherCode         int
 	CurrentColumn       int
 	SunriseColumn       int
@@ -96,6 +104,26 @@ func (w *weather) WeatherCodeAsString() string {
 	}
 
 	return ""
+}
+
+// Groups WMO weather codes into the handful of conditions the hero icon can draw
+func (w *weather) Condition() string {
+	switch code := w.WeatherCode; {
+	case code <= 1:
+		return "clear"
+	case code == 2:
+		return "partly"
+	case code == 3:
+		return "cloudy"
+	case code == 45 || code == 48:
+		return "fog"
+	case (code >= 71 && code <= 77) || code == 85 || code == 86:
+		return "snow"
+	case code >= 95:
+		return "storm"
+	default:
+		return "rain"
+	}
 }
 
 type openMeteoPlacesResponseJson struct {
@@ -114,8 +142,10 @@ type openMeteoPlaceResponseJson struct {
 
 type openMeteoWeatherResponseJson struct {
 	Daily struct {
-		Sunrise []int64 `json:"sunrise"`
-		Sunset  []int64 `json:"sunset"`
+		Sunrise        []int64   `json:"sunrise"`
+		Sunset         []int64   `json:"sunset"`
+		TemperatureMax []float64 `json:"temperature_2m_max"`
+		TemperatureMin []float64 `json:"temperature_2m_min"`
 	} `json:"daily"`
 
 	Hourly struct {
@@ -127,6 +157,7 @@ type openMeteoWeatherResponseJson struct {
 		Temperature         float64 `json:"temperature_2m"`
 		ApparentTemperature float64 `json:"apparent_temperature"`
 		WeatherCode         int     `json:"weather_code"`
+		IsDay               int     `json:"is_day"`
 	} `json:"current"`
 }
 
@@ -225,9 +256,9 @@ func fetchWeatherForOpenMeteoPlace(place *openMeteoPlaceResponseJson, units stri
 	query.Add("timeformat", "unixtime")
 	query.Add("timezone", place.Timezone)
 	query.Add("forecast_days", "1")
-	query.Add("current", "temperature_2m,apparent_temperature,weather_code")
+	query.Add("current", "temperature_2m,apparent_temperature,weather_code,is_day")
 	query.Add("hourly", "temperature_2m,precipitation_probability")
-	query.Add("daily", "sunrise,sunset")
+	query.Add("daily", "sunrise,sunset,temperature_2m_max,temperature_2m_min")
 	query.Add("temperature_unit", temperatureUnit)
 
 	requestUrl := "https://api.open-meteo.com/v1/forecast?" + query.Encode()
@@ -283,9 +314,18 @@ func fetchWeatherForOpenMeteoPlace(place *openMeteoPlaceResponseJson, units stri
 		}
 	}
 
+	var high, low int
+	if len(responseJson.Daily.TemperatureMax) > 0 && len(responseJson.Daily.TemperatureMin) > 0 {
+		high = int(math.Round(responseJson.Daily.TemperatureMax[0]))
+		low = int(math.Round(responseJson.Daily.TemperatureMin[0]))
+	}
+
 	return &weather{
 		Temperature:         int(responseJson.Current.Temperature),
 		ApparentTemperature: int(responseJson.Current.ApparentTemperature),
+		High:                high,
+		Low:                 low,
+		IsDay:               responseJson.Current.IsDay == 1,
 		WeatherCode:         responseJson.Current.WeatherCode,
 		CurrentColumn:       currentBar,
 		SunriseColumn:       sunriseBar,

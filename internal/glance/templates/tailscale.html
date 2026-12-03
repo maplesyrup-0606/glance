@@ -1,0 +1,24 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+<div class="size-h6 color-subdue margin-bottom-10">{{ .OnlineCount }} of {{ len .Devices }} online</div>
+<ul class="list list-gap-10 collapsible-container" data-collapse-after="{{ .CollapseAfter }}">
+    {{- range .Devices }}
+    <li class="tailscale-device{{ if not .Online }} tailscale-device-offline{{ end }}">
+        <div class="tailscale-dot{{ if .Online }} tailscale-dot-online{{ end }}" title="{{ if .Online }}online{{ else }}offline{{ end }}"></div>
+        <div class="grow min-width-0">
+            <div class="color-highlight text-truncate">{{ .Name }}{{ if .IsSelf }} <span class="size-h6 color-subdue">this machine</span>{{ end }}</div>
+            <ul class="list-horizontal-text size-h6">
+                <li>{{ .OS }}</li>
+                {{- if .IP }}<li>{{ .IP }}</li>{{ end }}
+                {{- if .IsShared }}<li>shared{{ if .Owner }} by {{ .Owner }}{{ end }}</li>{{ end }}
+                {{- if .IsExitNode }}<li>exit node</li>{{ end }}
+            </ul>
+        </div>
+        {{- if and (not .Online) (not .LastSeen.IsZero) }}
+        <div class="size-h6 shrink-0">seen <span {{ dynamicRelativeTimeAttrs .LastSeen }}></span></div>
+        {{- end }}
+    </li>
+    {{- end }}
+</ul>
+{{ end }}

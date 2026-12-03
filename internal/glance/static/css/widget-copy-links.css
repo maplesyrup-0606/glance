@@ -1,0 +1,54 @@
+.copy-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.copy-link-button {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-grow: 1;
+    min-width: 0;
+    padding: 0.6rem 0.8rem;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background-color: var(--color-widget-background-highlight);
+    border: 1px solid var(--color-widget-content-border);
+    border-radius: var(--border-radius);
+    transition: border-color .15s;
+}
+
+.copy-link-button:hover, .copy-link-button:focus-visible {
+    border-color: var(--color-primary);
+}
+
+.copy-link-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    opacity: 0.8;
+}
+
+.copy-link-status {
+    color: var(--color-text-subdue);
+}
+
+.copy-link-button.copied {
+    border-color: var(--color-positive);
+}
+
+.copy-link-button.copied .copy-link-status {
+    color: var(--color-positive);
+}
+
+.copy-link-open {
+    padding: 0.4rem;
+    color: var(--color-text-subdue);
+}
+
+.copy-link-open:hover, .copy-link-open:focus-visible {
+    color: var(--color-primary);
+}

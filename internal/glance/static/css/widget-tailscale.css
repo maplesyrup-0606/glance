@@ -1,0 +1,22 @@
+.tailscale-device {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.tailscale-device-offline {
+    opacity: 0.55;
+}
+
+.tailscale-dot {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--color-text-subdue);
+}
+
+.tailscale-dot-online {
+    background: var(--color-positive);
+    box-shadow: 0 0 0.6rem color-mix(in srgb, var(--color-positive) 70%, transparent);
+}

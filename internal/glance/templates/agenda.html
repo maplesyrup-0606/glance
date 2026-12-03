@@ -1,0 +1,88 @@
+{{ template "widget-base.html" . }}
+
+{{ define "widget-content" }}
+{{- if eq .Style "cards" }}
+<div class="agenda-cards">
+    {{- range .Schedule }}
+    <div class="agenda-card{{ if .IsToday }} agenda-card-today{{ end }}{{ if .IsWeekend }} agenda-card-weekend{{ end }}">
+        <div class="agenda-card-header">
+            <div>
+                <div class="size-h6 uppercase color-subdue">{{ .Weekday }}</div>
+                <div class="agenda-card-date">{{ .DayNumber }} <span class="size-h6 color-subdue">{{ .Month }}</span></div>
+            </div>
+            {{- if .IsToday }}
+            <div class="agenda-card-badge">Today</div>
+            {{- end }}
+        </div>
+        {{- if not .Events }}
+        <div class="agenda-card-free size-h5 color-subdue">Free</div>
+        {{- else }}
+        <ul class="list list-gap-8">
+            {{- range .Events }}
+            <li class="agenda-card-event{{ if .Ongoing }} agenda-event-ongoing{{ end }}"{{ if .Color }} style="--agenda-color: {{ .Color.String | safeCSS }}"{{ end }}{{ template "agenda-event-popover-attrs" . }}>
+                {{- template "agenda-event-popover" . }}
+                <div class="agenda-event-time size-h6">{{ .TimeLabel }}{{ if .IsNext }}<span class="agenda-card-countdown" {{ dynamicRelativeTimeAttrs .Start }}></span>{{ end }}{{ template "agenda-event-join-pill" . }}</div>
+                <div class="agenda-card-title color-highlight">{{ .Title }}</div>
+                {{- if .Location }}
+                <div class="size-h6 color-subdue text-truncate">{{ .Location }}</div>
+                {{- end }}
+            </li>
+            {{- end }}
+        </ul>
+        {{- if .Hidden }}
+        <div class="size-h6 color-subdue">+{{ .Hidden }} more</div>
+        {{- end }}
+        {{- end }}
+    </div>
+    {{- end }}
+</div>
+{{- else if not .Schedule }}
+<p class="color-subdue text-center">Nothing scheduled in the next {{ .Days }} days</p>
+{{- else }}
+<div class="list list-gap-14">
+    {{- range .Schedule }}
+    <div>
+        <div class="size-h5 uppercase color-subdue margin-bottom-5">{{ .Label }}</div>
+        <ul class="list list-gap-8">
+            {{- range .Events }}
+            <li class="agenda-event{{ if .Ongoing }} agenda-event-ongoing{{ end }}"{{ if .Color }} style="--agenda-color: {{ .Color.String | safeCSS }}"{{ end }}{{ template "agenda-event-popover-attrs" . }}>
+                {{- template "agenda-event-popover" . }}
+                <div class="agenda-event-time size-h5">{{ .TimeLabel }}{{ template "agenda-event-join-pill" . }}</div>
+                <div class="min-width-0">
+                    <div class="color-highlight text-truncate">{{ .Title }}</div>
+                    {{- if .Location }}
+                    <div class="size-h6 color-subdue text-truncate">{{ .Location }}</div>
+                    {{- end }}
+                </div>
+            </li>
+            {{- end }}
+        </ul>
+    </div>
+    {{- end }}
+</div>
+{{- end }}
+{{ end }}
+
+{{ define "agenda-event-popover-attrs" }}{{ if .HasDetails }} data-popover-type="html" data-popover-position="above" data-popover-show-delay="250"{{ end }}{{ end }}
+
+{{ define "agenda-event-join-pill" }}{{ if .MeetingURL }}<a class="agenda-join-pill" href="{{ .MeetingURL }}" target="_blank" rel="noreferrer" title="Join {{ .MeetingProvider }}">{{ .MeetingLabel }}</a>{{ end }}{{ end }}
+
+{{ define "agenda-event-popover" }}
+{{- if .HasDetails }}
+<div data-popover-html>
+    <div class="agenda-popover">
+        <div class="size-h4 color-highlight">{{ .Title }}</div>
+        <div class="size-h6 color-subdue margin-top-3">{{ .Start.Format "Mon, Jan 2" }} · {{ .TimeLabel }}{{ if .Calendar }} · {{ .Calendar }}{{ end }}</div>
+        {{- if .Location }}
+        <div class="size-h5 margin-top-7">📍 {{ .Location }}</div>
+        {{- end }}
+        {{- if .Description }}
+        <p class="agenda-popover-description size-h5 color-paragraph margin-top-7">{{ .Description }}</p>
+        {{- end }}
+        {{- if .MeetingURL }}
+        <a class="agenda-join-button margin-top-10" href="{{ .MeetingURL }}" target="_blank" rel="noreferrer">Join {{ .MeetingProvider }} ↗</a>
+        {{- end }}
+    </div>
+</div>
+{{- end }}
+{{ end }}
